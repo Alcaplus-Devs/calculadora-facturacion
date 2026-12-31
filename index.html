@@ -65,14 +65,14 @@ fieldset label:has(:checked){border-color:var(--ac);background:#f6e9e4}fieldset 
   <div class="calc">
     <div>
       <label for="hora">Sueldo promedio por hora, en pesos</label>
-      <input id="hora" inputmode="numeric" autocomplete="off" value="6.222">
-      <input id="barra" type="range" min="3000" max="15000" step="1" value="6222" aria-label="Sueldo promedio por hora">
-      <p class="chico">Parte en $6.222, un valor de referencia. Lo que escribas se queda en tu pantalla: no se guarda ni se envía.</p>
+      <input id="hora" inputmode="numeric" autocomplete="off" value="4.167">
+      <input id="barra" type="range" min="2500" max="12000" step="1" value="4167" aria-label="Sueldo promedio por hora">
+      <p class="chico">Parte en $4.167, un valor de referencia. Lo que escribas se queda en tu pantalla: no se guarda ni se envía.</p>
       <details>
         <summary>Solo tengo el sueldo mensual</summary>
         <label for="mes" class="chico">Sueldo mensual promedio, en pesos</label>
         <input id="mes" inputmode="numeric" autocomplete="off" placeholder="Ej.: 1.000.000">
-        <p class="chico sub">Se divide por 180, que corresponde a una jornada de 42 horas semanales.</p>
+        <p class="chico sub">Se calcula con una jornada de 40 horas semanales.</p>
       </details>
     </div>
     <div aria-live="polite">
@@ -109,6 +109,7 @@ fieldset label:has(:checked){border-color:var(--ac);background:#f6e9e4}fieldset 
     <label><input type="radio" name="pausa" value="318">Ninguna: contar todas</label>
   </fieldset>
   <p class="formula" id="formula" aria-live="polite"></p>
+  <p class="sub">Esas horas son la suma de las 4 a 6 personas que hacen este trabajo, así que no hay que multiplicarlas por cada una. Repartidas, son entre una hora y media y dos horas y cuarto al día por persona, junto con sus otras tareas.</p>
   <div class="dos tres">
     <div><h3>El ahorro todavía no existe</h3><p>El sistema está en pruebas y aún no emite documentos. Estas cifras se confirman antes de encenderlo.</p></div>
     <div><h3>Son horas para otras tareas</h3><p>No es una reducción de personal ni un gasto que baje por sí solo: es tiempo del equipo que se puede usar en otra función.</p></div>
@@ -124,12 +125,12 @@ const plata=n=>n<0?'−'+plata(-n):n>=950000?'$'+mm(n)+' millones':'$'+f(n/1e3)+
 const rango=(a,b)=>a>=950000?`$${mm(a)} a $${mm(b)} millones`:`${plata(a)} a ${plata(b)}`;
 // parte que resuelve una persona, ventas por anular, horas de revisión y costo de operar
 const C=[{n:'Escenario prudente',v:.10,c:760,r:243,o:3231600,dv:'10 de cada 100',dr:'1 hora cada día hábil'},{n:'Escenario optimista',v:.05,c:380,r:121.5,o:2096400,dv:'5 de cada 100',dr:'30 minutos cada día hábil'}];
-let H=6222,S=307;
+let H=4167,S=307;
 function calc(){
   const hoy=Math.round(N*S/3600),X=C.map(k=>{const a=hoy*k.v,b=k.c*S/3600,p=Math.round(a+b+k.r);return {...k,a,b,p,lib:hoy-p,q:(hoy-p)*H-k.o-HERR}}),[x,y]=X,no=y.q<0;
   $('tit').textContent=no?'Con este sueldo no se ahorra: faltarían al año':'Ahorro al año';
   $('res').className='gran'+(no?' no':'');$('res').textContent=no?rango(-y.q,-x.q):rango(x.q,y.q);
-  $('cuenta').innerHTML=[['Digitar los pedidos a mano cuesta hoy',`${f(hoy)} horas`,plata(hoy*H)],['Trabajo que seguirá haciendo una persona',`${f(y.p)} a ${f(x.p)} horas`,'−'+rango(y.p*H,x.p*H)],['Operar el sistema','Servidor, conexiones y consultas','−'+rango(y.o,x.o)],['Herramienta para programarlo y mantenerlo','US$100 al mes','−'+plata(HERR)]].map(([t,s,v])=>`<tr><th scope="row">${t}<small>${s}</small></th><td>${v}</td></tr>`).join('');
+  $('cuenta').innerHTML=[['Digitar los pedidos a mano cuesta hoy',`${f(hoy)} horas, sumando a todas las personas`,plata(hoy*H)],['Trabajo que seguirá haciendo una persona',`${f(y.p)} a ${f(x.p)} horas`,'−'+rango(y.p*H,x.p*H)],['Operar el sistema','Servidor, conexiones y consultas','−'+rango(y.o,x.o)],['Herramienta para programarlo y mantenerlo','US$100 al mes','−'+plata(HERR)]].map(([t,s,v])=>`<tr><th scope="row">${t}<small>${s}</small></th><td>${v}</td></tr>`).join('');
   const m=X.map(k=>Math.ceil((k.o+HERR)/k.lib));
   $('eq').textContent=`Además, se liberan entre ${f(x.lib)} y ${f(y.lib)} horas de trabajo al año. `+(no?`Para que convenga, la hora tiene que valer al menos $${f(m[1])}.`:x.q<0?`Con este sueldo solo conviene en el escenario optimista; en el prudente, la hora tiene que valer $${f(m[0])}.`:`Conviene desde un sueldo de $${f(m[0])} por hora, incluso en el escenario prudente.`);
   $('casos').innerHTML=X.map(k=>{const s=[['queda',k.q],['mano',k.p*H],['operar',k.o],['herr',HERR]];
@@ -146,9 +147,9 @@ function calc(){
 }
 const poner=(h,de)=>{if(de!=='hora')$('hora').value=f(h);if(de!=='barra')$('barra').value=h;if(de!=='mes')$('mes').value='';if(h>0){H=h;calc()}};
 $('hora').addEventListener('input',e=>poner(+e.target.value.replace(/\D/g,'').slice(0,7),'hora'));
-$('hora').addEventListener('change',e=>poner(+e.target.value.replace(/\D/g,'').slice(0,7)||6222));
+$('hora').addEventListener('change',e=>poner(+e.target.value.replace(/\D/g,'').slice(0,7)||4167));
 $('barra').addEventListener('input',e=>poner(+e.target.value,'barra'));
-$('mes').addEventListener('input',e=>{const v=+e.target.value.replace(/\D/g,'').slice(0,9);if(v)poner(Math.round(v/180),'mes')});
+$('mes').addEventListener('input',e=>{const v=+e.target.value.replace(/\D/g,'').slice(0,9);if(v)poner(Math.round(v*28/30/160),'mes')});
 $('mes').addEventListener('change',e=>{const v=+e.target.value.replace(/\D/g,'').slice(0,9);if(v)e.target.value=f(v)});
 document.querySelectorAll('[name=pausa]').forEach(e=>e.addEventListener('change',()=>{S=+e.value;calc()}));
 calc();
