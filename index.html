@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Calculadora de facturación automática</title>
+<meta name="description" content="Calcula cuánto deja al año la facturación automática según el valor promedio de una hora del área.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--fondo:#fbf8f3;--caja:#fff;--arena:#f3ece1;--linea:#e5ddd0;--tx:#231f1b;--tx2:#5b5249;--ac:#b5452b;--queda:#3f7d32;--mano:#a89a88;--operar:#d9a21b;--claude:#b5452b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fondo);color:var(--tx);color-scheme:light;font:16px/1.55 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+section{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+section>*{max-width:1080px;margin-inline:auto!important}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1{font-weight:600;font-size:clamp(29px,4.4vw,44px);line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+h2{font-weight:600;font-size:clamp(22px,2.6vw,28px);line-height:1.2;letter-spacing:-.018em;text-wrap:balance}
+h3{font-weight:600;font-size:17px;line-height:1.35}
+p,li,small{color:var(--tx2)}div p{max-width:66ch}strong,b{font-weight:600;color:var(--tx)}
+.sub{padding-top:12px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);margin-top:28px!important;background:var(--caja);border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.calc>div{padding:clamp(18px,2.6vw,30px)}
+.calc>div:first-child{background:var(--arena)}
+label{display:block;font-weight:600}
+input[inputmode]{font:600 22px Inter,system-ui,sans-serif;width:100%;height:54px;margin-top:8px;padding:0 14px;color:var(--tx);background:#fff;border:1px solid #cdbfae;border-radius:10px}
+input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--ac)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.chico{font-size:14px;line-height:1.5}
+details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ac);font-weight:500}
+summary::before{content:"+";width:1.2em}details[open] summary::before{content:"–"}
+.gran{font-weight:600;font-size:clamp(31px,5vw,50px);line-height:1.1;letter-spacing:-.03em;color:var(--queda);padding:4px 0 8px}
+.gran.no{color:var(--ac)}
+.pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:22px;padding-top:18px;border-top:1px solid var(--linea)}
+.pares dt{color:var(--tx2);font-size:14px;line-height:1.4}.pares dd{font-weight:600;font-size:21px;line-height:1.35}
+.blanco{background:var(--caja);border-block:1px solid var(--linea)}
+.caso{padding-top:26px}
+.caso header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;align-items:baseline}
+.barra{display:flex;gap:2px;height:40px;margin:10px 0 12px}
+.barra i{border-radius:4px;transition:flex-grow .25s}
+.clave{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px}
+.clave div{font-size:14px;line-height:1.4;color:var(--tx2)}
+.clave b{display:block;font-size:18px}
+.clave i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+.tabla{overflow-x:auto;margin-top:20px!important}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:10px 0 10px 16px;border-bottom:1px solid var(--linea);font-weight:400;color:var(--tx2)}
+th:first-child{text-align:left;padding-left:0}thead th{font-size:14px;vertical-align:bottom}
+.tot th,.tot td{font-weight:600;color:var(--tx)}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,60px);margin-top:24px!important}
+.dos p{padding-top:5px}
+@media(prefers-reduced-motion:reduce){.barra i{transition:none}}
+@media(min-width:801px){section>p{padding-right:32%}}
+@media(max-width:800px){.calc,.dos{grid-template-columns:minmax(0,1fr)}.clave{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){table{font-size:14px}th,td{padding-left:10px}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>Cuánto deja al año la facturación automática</h1>
+  <p class="sub">Hoy cada venta de Mercado Libre y Falabella se digita a mano. Escribe cuánto vale una hora del área y la página calcula el resultado.</p>
+  <div class="calc">
+    <div>
+      <label for="hora">Sueldo promedio por hora, en pesos</label>
+      <input id="hora" inputmode="numeric" autocomplete="off" value="6.222">
+      <input id="barra" type="range" min="3000" max="15000" step="1" value="6222" aria-label="Sueldo promedio por hora">
+      <p class="chico">Parte en $6.222, un valor de referencia. Lo que escribas se queda en tu pantalla: no se guarda ni se envía.</p>
+      <details>
+        <summary>Solo tengo el sueldo mensual</summary>
+        <label for="mes" class="chico">Sueldo mensual promedio, en pesos</label>
+        <input id="mes" inputmode="numeric" autocomplete="off" placeholder="Ej.: 1.000.000">
+        <p class="chico sub">Se divide por 180, que corresponde a una jornada de 42 horas semanales.</p>
+      </details>
+    </div>
+    <div aria-live="polite">
+      <h3 id="tit">Quedan al año, ya pagados los costos</h3>
+      <p class="gran" id="res">$5,8 a $8,6 millones</p>
+      <p id="eq">Se paga desde una hora de $2.699, aun en el caso exigente.</p>
+      <dl class="pares">
+        <div><dt>Digitar los pedidos a mano, hoy</dt><dd id="hoy">$13,6 millones</dd></div>
+        <div><dt>Tener el sistema y el plan de Claude</dt><dd>$3,3 a $4,5 millones</dd></div>
+        <div><dt>Se liberan al año</dt><dd>1.652 a 1.915 horas</dd></div>
+        <div><dt>Tomaron 25.538 pedidos en 2026</dt><dd>2.178 horas</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+<section class="blanco">
+  <h2>En qué se va el valor de esas horas</h2>
+  <p class="sub">Cada barra completa es lo que cuesta hoy digitar los pedidos. Lo verde es lo que queda.</p>
+  <div id="casos"></div>
+</section>
+<section>
+  <h2>De dónde salen las horas</h2>
+  <p class="sub">Entre el 4 de enero y el 21 de diciembre de 2026 se crearon 25.538 pedidos. Cada uno tomó 5 minutos con 7 segundos, el valor del medio, según la hora de inicio y término que guarda el sistema contable.</p>
+  <div class="tabla"><table>
+    <thead><tr><th scope="col">Horas al año</th><th scope="col">Caso exigente</th><th scope="col">Caso favorable</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Se digitan hoy</th><td>2.178</td><td>2.178</td></tr>
+      <tr><th scope="row">Ventas que igual se harán a mano</th><td>−218</td><td>−109</td></tr>
+      <tr><th scope="row">Notas de crédito que se sumarían</th><td>−65</td><td>−32</td></tr>
+      <tr><th scope="row">Una persona revisando el sistema</th><td>−243</td><td>−122</td></tr>
+      <tr class="tot"><th scope="row">Se liberan</th><td>1.652</td><td>1.915</td></tr>
+    </tbody>
+  </table></div>
+  <div class="dos">
+    <div><h3>El ahorro todavía no existe</h3><p>El sistema está en pruebas y aún no emite documentos. Estas cifras se confirman en el piloto.</p></div>
+    <div><h3>Son horas para otras tareas</h3><p>Es reasignación y no una reducción de personal. El beneficio se nota cuando esas horas se usan en otra función.</p></div>
+    <div><h3>Qué incluye el costo</h3><p>Operar el sistema cuesta entre $2,1 y $3,2 millones al año: consultas al sistema contable, conexión con las ventas y servidor. El plan de Claude suma $1,2 millones, a US$100 al mes y con el dólar a $1.022.</p></div>
+    <div><h3>Qué no incluye</h3><p>Impuestos, mantención, lo que costó desarrollar el sistema ni las ventas de la página web. El sueldo por hora tampoco considera lo que aporta el empleador.</p></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),HOY=2178,CLAUDE=1226340,f=n=>Math.round(n).toLocaleString('es-CL',{useGrouping:'always'});
+const mm=n=>(Math.round(n/1e5)/10).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1});
+const plata=n=>n<0?'−'+plata(-n):n>=950000?'$'+mm(n)+' millones':'$'+f(n/1e3)+' mil';
+const C=[['Caso exigente',526,3231600],['Caso favorable',263,2096400]];
+const num=e=>+e.value.replace(/\D/g,'').slice(0,7);
+function calc(h){
+  const q=C.map(([,m,o])=>(HOY-m)*h-o-CLAUDE),[a,b]=q,no=a<0;
+  $('hoy').textContent=plata(HOY*h);
+  $('res').className='gran'+(b<0?' no':'');
+  $('tit').textContent=b<0?'Faltan al año para pagar los costos':'Quedan al año, ya pagados los costos';
+  $('res').textContent=b<0?`${plata(-b)} a ${plata(-a)}`:a>=950000?`$${mm(a)} a $${mm(b)} millones`:`${plata(a)} a ${plata(b)}`;
+  const min=C.map(([,m,o])=>Math.ceil((o+CLAUDE)/(HOY-m)));
+  $('eq').textContent=b<0?`Con este valor no se paga. Se necesita una hora de al menos $${f(min[1])}.`:no?`Con este valor solo se paga en el caso favorable. En el exigente, la hora tiene que valer $${f(min[0])}.`:`Se paga desde una hora de $${f(min[0])}, aun en el caso exigente.`;
+  $('casos').innerHTML=C.map(([n,m,o],i)=>{const s=[['queda',q[i]<0?'Falta':'Queda',q[i]],['mano','Se sigue haciendo a mano',m*h],['operar','Operar el sistema',o],['claude','Plan de Claude',CLAUDE]];
+    return `<div class="caso"><header><h3>${n}</h3><p class="chico">Se liberan ${f(HOY-m)} horas al año</p></header><div class="barra" role="img" aria-label="${n}: ${s.map(([,t,v])=>t.toLowerCase()+' '+plata(v)).join(', ')}">${s.map(([c,,v])=>v>0?`<i style="flex:${v} 1 0;background:var(--${c})"></i>`:'').join('')}</div><div class="clave">${s.map(([c,t,v])=>`<div><b>${plata(v)}</b><i style="background:var(--${c==='queda'&&v<0?'tx2':c})"></i>${t}</div>`).join('')}</div></div>`}).join('');
+}
+const poner=(h,de)=>{if(de!=='hora')$('hora').value=f(h);if(de!=='barra')$('barra').value=h;if(de!=='mes')$('mes').value='';if(h>0)calc(h)};
+$('hora').addEventListener('input',e=>poner(num(e.target),'hora'));
+$('hora').addEventListener('change',e=>poner(num(e.target)||6222));
+$('barra').addEventListener('input',e=>poner(+e.target.value,'barra'));
+$('mes').addEventListener('input',e=>{const v=+e.target.value.replace(/\D/g,'').slice(0,9);if(v)poner(Math.round(v/180),'mes')});
+$('mes').addEventListener('change',e=>{const v=+e.target.value.replace(/\D/g,'').slice(0,9);if(v)e.target.value=f(v)});
+calc(6222);
+}
+</script>
+</body>
+</html>
